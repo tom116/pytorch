@@ -1,0 +1,291 @@
+/**
+ * PyTorch AI Sidebar Styles
+ * 
+ * Provides a non-blocking sidebar interface for the AI assistant,
+ * allowing users to keep reading documentation while chatting.
+ */
+
+/* CSS Variables */
+:root {
+  --ai-sidebar-width: 420px;
+  --ai-sidebar-bg: var(--pst-color-background, #242424);
+  --ai-sidebar-header-bg: var(--pst-color-surface, #2d2d2d);
+  --ai-sidebar-border: var(--pst-color-border, #3d3d3d);
+  --ai-sidebar-text: var(--pst-color-text-base, #e6e6e6);
+  --ai-sidebar-text-muted: var(--pst-color-text-muted, #a0a0a0);
+  --ai-sidebar-accent: #EE4C2C;
+  --ai-sidebar-shadow: rgba(0, 0, 0, 0.4);
+}
+
+/* Sidebar Overlay */
+#ai-sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 9998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+#ai-sidebar-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* AI Sidebar */
+#ai-sidebar {
+  position: fixed;
+  top: 0;
+  right: calc(-1 * var(--ai-sidebar-width) - 20px);
+  width: var(--ai-sidebar-width);
+  height: 100vh;
+  background: var(--ai-sidebar-bg);
+  border-left: 1px solid var(--ai-sidebar-border);
+  box-shadow: -4px 0 24px var(--ai-sidebar-shadow);
+  z-index: 9999;
+  transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+#ai-sidebar.open {
+  right: 0;
+}
+
+/* Sidebar Header */
+.ai-sidebar-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--ai-sidebar-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ai-sidebar-header-bg);
+  flex-shrink: 0;
+}
+
+.ai-sidebar-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ai-sidebar-text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ai-sidebar-header .ai-icon {
+  color: var(--ai-sidebar-accent);
+  width: 20px;
+  height: 20px;
+}
+
+/* Close Button */
+.ai-sidebar-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ai-sidebar-text-muted);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: all 0.2s;
+  padding: 0;
+}
+
+.ai-sidebar-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ai-sidebar-text);
+}
+
+.ai-sidebar-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Sidebar Content */
+.ai-sidebar-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* RunLLM Container - make it fill the sidebar */
+#runllm-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Style RunLLM elements inside sidebar */
+#ai-sidebar-content iframe,
+#ai-sidebar-content > div,
+#runllm-container > * {
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+  flex: 1;
+}
+
+/* Ensure RunLLM widget fills container */
+#ai-sidebar [class*="runllm"],
+#ai-sidebar [id*="runllm"] {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+
+/* Ask AI Button (Floating) */
+.ask-ai-btn {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--ai-sidebar-header-bg);
+  color: var(--ai-sidebar-text);
+  padding: 0.75rem 1.25rem;
+  border-radius: 24px;
+  border: 1px solid var(--ai-sidebar-border);
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+  z-index: 100;
+}
+
+.ask-ai-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.ask-ai-btn.hidden {
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ask-ai-btn .ai-chevron {
+  color: var(--ai-sidebar-accent);
+}
+
+/* Hide RunLLM's default modal/overlay elements */
+body > [class*="runllm"]:not(#ai-sidebar *):not(.ask-ai-btn),
+body > [id*="runllm"]:not(#ai-sidebar *):not(#ask-ai-btn),
+[class*="runllm"][class*="modal"]:not(#ai-sidebar *),
+[class*="runllm"][class*="overlay"]:not(#ai-sidebar *),
+[class*="runllm"][class*="dialog"]:not(#ai-sidebar *),
+[class*="runllm"][class*="backdrop"]:not(#ai-sidebar *) {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Prevent body scroll lock from widget's modal */
+body:not(.ai-sidebar-open) {
+  overflow: auto !important;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+  :root {
+    --ai-sidebar-width: 100%;
+  }
+  
+  #ai-sidebar {
+    right: -100%;
+  }
+  
+  .ask-ai-btn {
+    bottom: 1rem;
+    right: 1rem;
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .ai-sidebar-header {
+    padding: 0.875rem 1rem;
+  }
+  
+  .ai-sidebar-header h3 {
+    font-size: 0.95rem;
+  }
+}
+
+/* Light theme adjustments */
+html[data-theme="light"] {
+  --ai-sidebar-bg: #ffffff;
+  --ai-sidebar-header-bg: #f8f9fa;
+  --ai-sidebar-border: #e1e4e8;
+  --ai-sidebar-text: #333333;
+  --ai-sidebar-text-muted: #666666;
+  --ai-sidebar-shadow: rgba(0, 0, 0, 0.15);
+}
+
+html[data-theme="light"] .ask-ai-btn {
+  background: #ffffff;
+  border-color: #e1e4e8;
+  color: #333333;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+html[data-theme="light"] .ask-ai-btn:hover {
+  background: #f8f9fa;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+html[data-theme="light"] #ai-sidebar-overlay {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Animation for sidebar content */
+#ai-sidebar.open .ai-sidebar-content {
+  animation: fadeIn 0.3s ease 0.1s both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Focus styles for accessibility */
+.ask-ai-btn:focus,
+.ai-sidebar-close:focus {
+  outline: 2px solid var(--ai-sidebar-accent);
+  outline-offset: 2px;
+}
+
+/* Ensure sidebar doesn't interfere with theme styles */
+#ai-sidebar * {
+  box-sizing: border-box;
+}
+
+/* Print styles - hide sidebar */
+@media print {
+  #ai-sidebar,
+  #ai-sidebar-overlay,
+  .ask-ai-btn {
+    display: none !important;
+  }
+}
+
